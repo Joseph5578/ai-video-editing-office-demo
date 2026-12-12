@@ -1,18 +1,21 @@
 # AI Video Editing Office
 
-A static public demo for the dog-themed editing studio. The GitHub Pages website cannot access Codex CLI or other programs installed on a visitor's computer.
-
 ## Public website
 
-[Open the demo](https://joseph5578.github.io/ai-video-editing-office-demo/)
+The public GitHub Pages build is a no-cost, static 3D studio preview. It provides browser video import and basic timeline tools. Its task button copies a written brief for manual use in an AI app; it cannot call Codex installed on a visitor's computer. The public build does not fake AI work.
 
-The public demo supports browser-based video preview and basic timeline actions. Task submission copies a task brief to the clipboard for pasting into an AI app. It does not send prompts to Codex automatically. Videos and project data stay in browser storage on the visitor's device; video files are not uploaded by the demo. Export format depends on browser support (MP4 where available, otherwise WebM).
+## Windows app with local Codex CLI
 
-## Use Codex CLI from Windows
+Download this repository as a ZIP, extract it, and run `windows-app/start.bat`. The app opens at `http://127.0.0.1:4173`. It requires Node.js, an already installed and signed-in Codex CLI, an internet connection for the pinned Three.js module, and browser WebGL support. It does not ask for API keys or send video files to Codex.
 
-Download the repository using **Code → Download ZIP**, extract it, then open `windows-app\README.md` for setup. The local app runs at `http://127.0.0.1:4173` and can send written task text to the existing signed-in Codex CLI installation. It cannot analyze or read imported video files. Node.js and Codex CLI must already be installed; no API key is needed.
+When a task is submitted, Director Dog asks Codex for a text-only plan. The plan appears for approval. After approval, the selected teammates run their steps one by one through the local Codex CLI. The current CLI process can be stopped, and remaining steps are skipped.
 
-## Source folders
+## 3D office
 
-- `index.html`, `app.js`, `styles.css`: public static website.
-- `windows-app/`: local Windows companion with a small localhost server and launcher.
+The real-time isometric office, furniture, devices, plants, partitions, and rounded dog agents are WebGL 3D meshes. Dogs wander while idle, can be picked up with the mouse, gather at the meeting table, and move to workstations according to task state. Labels show their actual state.
+
+## Source files
+
+- `index.html`, `app.js`, `styles.css`, `office-3d.css`, `office3d.js`, and `office-controller.js`: public site.
+- `windows-app/`: local Windows application and launcher.
+

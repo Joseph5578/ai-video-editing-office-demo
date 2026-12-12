@@ -1,0 +1,19 @@
+/* True WebGL office and softly rounded 3D dog models. */
+.office{height:560px;background:#e3eaf4;isolation:isolate}
+#officeCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:none}
+.dogs{position:absolute;inset:0;z-index:4;pointer-events:none}
+.dog-label{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:115px;padding:4px 8px;border:1px solid #d8e1ed;border-radius:9px;background:#ffffffed;color:#33445c;box-shadow:0 3px 10px #25304b30;white-space:nowrap;cursor:pointer;pointer-events:auto;font:inherit;line-height:1.1}
+.dog-label[hidden]{display:none}
+.dog-label b{font-size:10px;font-weight:800}.dog-label small{font-size:8px;color:#67806f}
+.dog-label[data-status="working"]{background:#eff6ff;border-color:#a9c4eb}.dog-label[data-status="working"] small{color:#3765a5}
+.dog-label[data-status="meeting"]{background:#fff7df;border-color:#eed99c}.dog-label[data-status="meeting"] small{color:#9a7630}
+.dog-label[data-status="waiting"]{background:#f3f0fb;border-color:#d8caef}.dog-label[data-status="waiting"] small{color:#79629d}
+.meeting-banner{position:absolute;z-index:8;top:12px;left:14px;display:flex;flex-direction:column;gap:3px;max-width:55%;padding:9px 12px;border:1px solid #cfdaea;border-radius:11px;background:#fffffff0;box-shadow:0 4px 12px #26365026;color:#34445e}.meeting-banner b{font-size:11px}.meeting-banner span{font-size:9px;color:#718098}.meeting-banner[hidden]{display:none}
+.office-foot{z-index:8;padding:4px 7px;border-radius:6px;background:#ffffffe8;color:#516078;pointer-events:none}
+.renderer-error{position:absolute;z-index:9;inset:10px;display:grid;place-items:center;padding:20px;text-align:center;color:#596a83;background:#f7f9fcee;border-radius:12px}
+.role-token{display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#f4d5aa,#bc8967);color:white;font-size:14px;font-weight:900;box-shadow:inset -2px -3px 4px #6d473833}
+.work-plan-dialog{width:min(620px,calc(100vw - 28px));max-height:min(82vh,780px);overflow:auto;border:1px solid #dce5eb;border-radius:18px;padding:23px;background:#fffdf8;color:var(--ink);box-shadow:0 22px 80px #1c2d4655}
+.work-plan-dialog h2{margin:5px 0 13px;font-size:21px}.work-plan-dialog .plan-summary{padding:13px 14px;border-radius:11px;background:#f2f6f2;color:#475650;white-space:pre-wrap;font-size:12px;line-height:1.65}.plan-steps{margin:13px 0;padding-left:22px}.plan-steps li{padding:7px 0 7px 3px;color:#4b5a68}.plan-steps li b,.plan-steps li span{display:block}.plan-steps li b{font-size:11px}.plan-steps li span{margin-top:3px;font-size:9px;color:#89938c}.plan-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}.plan-actions button{font-size:11px}.work-plan-dialog .dialog-close{position:sticky;top:0;float:right}
+@media(max-width:780px){.office{height:420px}.dog-label b{font-size:8px}.dog-label{padding:3px 6px}.meeting-banner{max-width:75%}}
+@media(max-width:420px){.office{height:360px}}
+
