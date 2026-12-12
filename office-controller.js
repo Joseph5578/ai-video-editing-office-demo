@@ -6,7 +6,7 @@
   const escapeText = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   const defaultFlow = [1,2,3,4,5,9];
-  const deskSpots = [[24,39],[16,33],[18,55],[38,36],[42,31],[14,72],[75,34],[35,72],[79,72],[84,45]];
+  const deskSpots = [[13,30],[13,58],[13,89],[87,30],[87,58],[87,89],[43,89],[58,89],[13,72],[87,72]];
   let pendingPlan = null;
 
   function addMeetingPanel(){
@@ -81,6 +81,5 @@
   addMeetingPanel();$('#sendTask').textContent=location.hostname.endsWith('github.io')?'Copy task for AI ↗':'Send task ↗';
   document.querySelectorAll('.avatar-dog').forEach((el,i)=>{el.textContent=dogData[i]?.name.slice(0,1)||'•';el.classList.add('role-token')});
   labelRoot.innerHTML='';
-  import('./office3d.js?v=3d-20261212-c').then(({mountOffice3D})=>{threeOffice=mountOffice3D(officeRoot,labelRoot,dogData,i=>{selected=i;renderTeam();showAgent(i)},(i,x,y)=>{dogPositions[i]=[x,y];toast(`${dogData[i].name} moved.`)});window.office3d=threeOffice;}).catch(error=>{const note=document.createElement('div');note.className='renderer-error';note.textContent='3D view could not load. Check your internet connection and WebGL support.';officeRoot.append(note);$('#connectionText').textContent='3D view unavailable';console.error('3D office failed to load',error)});
+  import('./office3d.js?v=3d-20261212-d').then(({mountOffice3D})=>{threeOffice=mountOffice3D(officeRoot,labelRoot,dogData,i=>{selected=i;renderTeam();showAgent(i)},(i,x,y)=>{dogPositions[i]=[x,y];toast(`${dogData[i].name} moved.`)});window.office3d=threeOffice;}).catch(error=>{const note=document.createElement('div');note.className='renderer-error';note.textContent='3D view could not load. Check your internet connection and WebGL support.';officeRoot.append(note);$('#connectionText').textContent='3D view unavailable';console.error('3D office failed to load',error)});
 })();
-
