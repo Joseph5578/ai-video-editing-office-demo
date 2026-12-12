@@ -80,6 +80,7 @@
   window.showAgent=i=>{const d=dogData[i],label=labelRoot.querySelector(`[data-dog-label="${i}"] small`)?.textContent||'Idle',connection=location.hostname.endsWith('github.io')?'Manual handoff on public website.':'Text task through the local Codex CLI.';$('#dialogContent').innerHTML=`<div class="dialog-avatar role-token">${escapeText(d.name.slice(0,1))}</div><div class="dialog-name">${escapeText(d.name)}</div><div class="dialog-role">${escapeText(d.role)}</div><div class="dialog-meta"><b>Can help with</b>${escapeText(d.skills)}<br><br><b>Current status</b>${escapeText(label)}<br><br><b>AI access</b>${connection}</div>`;$('#agentDialog').showModal()};
   addMeetingPanel();$('#sendTask').textContent=location.hostname.endsWith('github.io')?'Copy task for AI ↗':'Send task ↗';
   document.querySelectorAll('.avatar-dog').forEach((el,i)=>{el.textContent=dogData[i]?.name.slice(0,1)||'•';el.classList.add('role-token')});
+  labelRoot.innerHTML='';
   import('./office3d.js').then(({mountOffice3D})=>{threeOffice=mountOffice3D(officeRoot,labelRoot,dogData,i=>{selected=i;renderTeam();showAgent(i)},(i,x,y)=>{dogPositions[i]=[x,y];toast(`${dogData[i].name} moved.`)});window.office3d=threeOffice;}).catch(error=>{const note=document.createElement('div');note.className='renderer-error';note.textContent='3D view could not load. Check your internet connection and WebGL support.';officeRoot.append(note);$('#connectionText').textContent='3D view unavailable';console.error('3D office failed to load',error)});
 })();
 
