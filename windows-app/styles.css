@@ -36,4 +36,24 @@
 .office-foot{z-index:8;background:#f7f9ff;border:1px solid #d5dded;color:#526480}
 
 .room-analysis{left:49%;top:5%}.room-motion{left:71%;top:5%}.room-meeting{left:72%;top:54%}.desk-b{right:8%;top:22%;width:160px}.desk-d{right:8%;bottom:17%;width:160px}.meeting-table{right:35%;top:20%;bottom:auto}.sofa{right:39%;bottom:12%}.rug{right:34%;bottom:7%}
+/* Roblox AI Game Studio workspace */
+.project-workspace,.history-section{margin-top:18px;padding:18px;background:#fff;border-radius:15px;box-shadow:var(--shadow)}
+.project-workspace h2,.history-section h2{font-size:18px;margin:2px 0 0;letter-spacing:-.4px}
+.project-actions{display:flex;gap:8px;align-items:center}.project-actions button{font-size:10px;padding:8px 11px}
+.workspace-grid{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(300px,1.2fr);gap:12px;margin-top:14px}
+.workspace-card{min-width:0;border:1px solid #e9eee8;border-radius:11px;padding:14px;background:#fcfdfa}
+.workspace-card h3{font-size:12px;margin:0 0 11px;color:#44534b}
+.project-choice{display:flex;flex-direction:column;gap:8px;font-size:10px;color:#53645b}.project-choice label{display:flex;align-items:center;gap:7px}.project-choice input{accent-color:#65ad7d}
+.folder-line{margin:10px 0;padding:8px;border-radius:7px;background:#f1f4ef;color:#839087;font-size:9px;overflow-wrap:anywhere}
+.studio-link-state{display:flex;align-items:center;gap:6px;font-size:10px;color:#63726a}.studio-link-state .status-dot{width:7px;height:7px}
+.pair-row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:9px;color:#87918a}.pair-row code{font-size:13px;letter-spacing:2px;color:#344c3c;background:#edf5ed;padding:4px 7px;border-radius:5px}.pair-row .text-button{margin-left:auto}
+.help-text{display:block;margin-top:6px;color:#96a097;font-size:8px;line-height:1.5}
+.proposal-list{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow:auto}.empty-state{padding:13px 8px;text-align:center;color:#9aa49c;font-size:10px}
+.proposal-item{border:1px solid #e7ece7;border-radius:8px;background:#fff;overflow:hidden}.proposal-head{display:flex;justify-content:space-between;gap:8px;padding:8px 9px;font-size:9px;color:#63746a}.proposal-head b{color:#35463c}.proposal-item pre{margin:0;padding:9px;background:#222a28;color:#e3f1e5;max-height:150px;overflow:auto;font:9px/1.45 Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.proposal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}.proposal-actions button{font-size:9px;padding:8px 10px}.apply-status{min-height:15px;margin-top:7px;color:#6d9977;font-size:9px}.apply-status.error{color:#c45d55}
+.task-actions{display:flex;gap:7px;margin-top:9px}.task-actions button{font-size:10px;padding:9px 12px}.brief-controls{grid-template-columns:1fr}.brief-controls select{font-size:10px}.brief-controls label[hidden]{display:none}.helper-note{font-size:9px}
+.agent-avatar{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;font-size:17px;background:var(--tint);flex:none}.agent-card-state{font-size:8px!important;color:#8c9990!important}.teammate{min-height:44px}
+.history-list{max-height:280px;overflow:auto;margin-top:10px}.history-card{border-left:3px solid #c6e2ca;padding:7px 9px;margin:0 0 6px;background:#fbfcfa;border-radius:0 7px 7px 0}.history-card b{font-size:10px}.history-card small{font-size:8px;color:#8c9990}.history-card p{white-space:pre-wrap;word-break:break-word}
+.plan-dialog{max-width:580px}.plan-summary{white-space:pre-wrap;font-size:11px;line-height:1.55;background:#f4f7f2;padding:11px;border-radius:8px;margin:10px 0}.plan-tasks{padding-left:22px;font-size:10px}.plan-tasks li{padding:4px 0}.plan-tasks small{display:block;color:#8a978e;margin-top:2px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+@media(max-width:780px){.workspace-grid{grid-template-columns:minmax(0,1fr)}.project-actions{flex-wrap:wrap;justify-content:flex-end}.project-actions button{font-size:9px}.project-workspace,.history-section{padding:13px}.proposal-actions{flex-direction:column}.proposal-actions button{width:100%}.connection{max-width:120px;text-align:right}.office-head h1{font-size:18px}}
 

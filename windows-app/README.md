@@ -1,39 +1,59 @@
-# AI Video Editing Office
+# Roblox AI Game Studio Office
 
-เว็บแอปทำงานในเครื่อง สำหรับจัดคลิปวิดีโอและส่งโจทย์ข้อความให้ Codex CLI ที่ติดตั้งไว้
+ออฟฟิศ 3D สำหรับส่งงานพัฒนาเกม Roblox ให้ Codex CLI บนเครื่อง Windows และนำข้อเสนอ Script/Parts เข้า Roblox Studio ผ่านปลั๊กอินของโปรแกรมนี้
 
-## เปิดใช้งานบน Windows
+## เปิดแอปบน Windows 11
 
-1. ติดตั้ง Node.js รุ่น LTS หากเครื่องยังไม่มี
-2. ดับเบิลคลิก `start.bat`
-3. เปิดเว็บที่ `http://127.0.0.1:4173` หากไม่เปิดให้อัตโนมัติ
-4. ปิดหน้าต่างโปรแกรมเมื่อเลิกใช้งาน
+1. ติดตั้ง Node.js LTS จากแหล่งทางการ หากยังไม่มี
+2. แตก ZIP ไว้ในโฟลเดอร์ที่คุณอนุญาต แล้วเปิด `start.bat`
+3. เปิดหน้า `http://127.0.0.1:4173`
+4. เลือกโฟลเดอร์โปรเจกต์ที่ AI อ่านได้ โดยใช้ปุ่ม **เลือกโฟลเดอร์โปรเจกต์**
+5. เลือก Roblox Studio Place ใหม่หรือโปรเจกต์ที่เปิดอยู่ แล้วเลือก Team, Manual หรือ Sequential
 
-แอปใช้เฉพาะ localhost ไม่ต้องสมัครบริการใหม่หรือกรอก API Key
+แอปตรวจหา Codex CLI ใน PATH และเรียกด้วย `codex exec --ephemeral --json --sandbox read-only` เท่านั้น Codex อ่านไฟล์ในโฟลเดอร์ที่คุณเลือกได้ แต่เขียนไฟล์ในโฟลเดอร์นั้นไม่ได้
 
-## สิ่งที่ทำงานในรุ่นนี้
+## ติดตั้ง Roblox Studio Plugin
 
-- นำเข้าวิดีโอหลายไฟล์ ดูตัวอย่าง และจัดเก็บไฟล์ใน IndexedDB ของเบราว์เซอร์บนเครื่องนี้
-- Timeline รองรับ trim, split, delete และลากเพื่อเรียงคลิป
-- เลือกกรอบ 9:16, 16:9 หรือ 1:1 และบันทึกวิดีโอที่เรนเดอร์ในเบราว์เซอร์
-- บันทึกโปรเจกต์ปัจจุบันและประวัติโจทย์ไว้ในเบราว์เซอร์
-- ออฟฟิศ 3D มุมไอโซเมตริก มีโต๊ะ ห้องประชุม โซฟา ต้นไม้ และน้องหมาทรงกลมที่ลากด้วยเมาส์ได้
-- ส่งโจทย์ให้ Director ทำแผนก่อน ผู้ใช้ตรวจและอนุมัติ แล้วเอเจนต์ที่เลือกทำงานผ่าน Codex CLI ทีละคนตามลำดับ
-- ปุ่ม Stop ยุติกระบวนการ Codex CLI ปัจจุบันและหยุดลำดับงานถัดไป
+1. เปิด Roblox Studio และวาง Script ใหม่ไว้ใน ServerStorage ชั่วคราว
+2. เปิด `roblox-studio-plugin.lua` จากชุดโปรแกรม แล้วคัดลอกเนื้อหาทั้งหมดใส่ Script นั้น
+3. เลือก Script แล้วใช้เมนู Plugins ของ Studio เพื่อ **Save as Local Plugin**
+4. เปิดปุ่ม **Game Studio Office** บนแถบ Plugins
+5. ในหน้าต่าง Plugin ใส่รหัสชั่วคราวที่แสดงในแอป แล้วกด Connect
+6. หาก Studio ขออนุญาตให้ Plugin สื่อสารกับ `127.0.0.1:4173` ให้ตรวจปลายทางก่อนอนุญาต
 
-## ข้อจำกัดที่ต้องทราบ
+การเชื่อมต่อใช้ localhost และรหัสชั่วคราวในแต่ละครั้งที่เปิดแอป ไม่ใช้ API Key หรือรหัสบัญชี Roblox
 
-- ต้องต่ออินเทอร์เน็ตเพื่อโหลดไลบรารี Three.js จาก CDN และต้องใช้เบราว์เซอร์ที่รองรับ WebGL
-- Codex CLI ใช้ได้เมื่อมีการติดตั้งและลงชื่อเข้าใช้แล้ว การส่งงานครั้งแรกจะแสดงผลจริงหรือข้อผิดพลาด
-- งาน AI ได้รับเฉพาะข้อความโจทย์ ไม่ได้รับไฟล์วิดีโอ จึงวิเคราะห์ภาพ/เสียง หาไฮไลต์จริง หรือถอดเสียงไม่ได้
-- การเลือก Subtitle Dog, Sound Designer หรือ Colorist ส่งคำขอเพื่อขอคำแนะนำตามบทบาทเท่านั้น แอปยังไม่สร้างซับ เพลง กราฟิก หรือปรับสีให้อัตโนมัติ
-- การตัดต่อปรับสัดส่วนภาพและเรียงคลิปได้ แต่ยังไม่มีการใส่ข้อความ/ซับบนภาพหรือปรับระดับเสียงแยกคลิป
-- ระบบจะใช้ MP4 หากเบราว์เซอร์มีตัวบันทึก MP4 ที่รองรับ ถ้าไม่รองรับจะส่งออกเป็น WebM และแจ้งชนิดไฟล์ตามจริง FFmpeg ไม่พบในเครื่อง ณ วันที่สร้างแอป
-- เบราว์เซอร์บันทึกข้อมูลโปรเจกต์ในเครื่องนี้ โปรดอย่าล้างข้อมูลเว็บไซต์ หากต้องการเก็บคลิปและประวัติงาน
+## ส่งงานและนำไปใช้
 
-การประชุมและการเดินในรุ่น Windows ประกอบกับสถานะจากคำขอ Codex ที่กำลังทำงานจริง งาน AI รับเฉพาะข้อความ ไม่ได้เข้าถึงไฟล์วิดีโอ
+- **Team**: CEO วางแผน; งานที่แยกกันทำได้เริ่มพร้อมกันเป็นกลุ่มไม่เกิน 3 งาน ส่วนงานที่มี dependency จะรอผลก่อน
+- **Manual**: เลือก Agent ที่ต้องการและส่งงานตรง
+- **Sequential**: ทำงานตามลำดับที่ CEO วาง
+- ตรวจแผนก่อนเริ่ม Agent; ดู Script/Parts ที่ได้ในรายการข้อเสนอ
+- Export ข้อเสนอได้เป็น JSON โดยไม่แก้ Studio
+- ปุ่มอนุมัติทั้งชุดส่งข้อเสนอไป Plugin ซึ่งสร้าง Script/ModuleScript/LocalScript หรือ Parts ที่ระบุใน Place ปัจจุบัน
+- Plugin ตรวจชื่อซ้ำและตำแหน่งที่อนุญาตก่อนแก้ ถ้ามีข้อผิดพลาดระหว่าง batch จะลบวัตถุที่สร้างใน batch นั้น
+- Plugin ไม่บันทึก Place, ไม่กด Play และไม่ Publish เกมให้เอง ตรวจใน Studio แล้วจึงบันทึกหรือทดสอบด้วยตนเอง
 
-## Office and character art
+## การปกป้องโปรเจกต์
 
-The office is rendered as a real-time WebGL 3D scene with an orthographic isometric camera. Rooms, dividers, furniture, plants, monitors, and ten rounded dog models are 3D meshes. Dogs can be picked up and moved with the mouse. A local Codex task starts with a Director plan, waits for user approval, then routes selected agents sequentially; other teammates wait at the meeting table. The public edition clearly stays in manual handoff mode. Three.js is loaded from its pinned jsDelivr module URL, so internet access is needed for the 3D renderer.
+แอปรับคำสั่งเฉพาะจาก localhost, จำกัด Codex ให้อ่านในโฟลเดอร์ที่เลือก, ไม่อ่าน credential, ใช้ Codex read-only sandbox, ตั้ง timeout 120 วินาที และปุ่ม Stop ยุติ CLI ปัจจุบัน Codex CLI ใช้บัญชีที่ลงชื่อเข้าใช้ของคุณ และอาจส่งโจทย์/บริบทไฟล์ที่อ่านได้ไปยังบริการ Codex; แอปไม่เรียก API แบบมีค่าใช้จ่ายเพิ่มหรือขอ API Key หากเชื่อมปลั๊กอินกับ Studio แอปจะส่งชื่อ ตำแหน่ง และ Source ของ Script สูงสุด 100 รายการ (รวมไม่เกิน 600 KB) ที่อยู่ใน ServerScriptService, ReplicatedStorage, StarterGui และ StarterPlayerScripts มายังแอปในเครื่องเพื่อใช้เป็นบริบทของงาน และอาจถูกรวมในคำสั่งที่ส่งผ่าน Codex
+
+รายการอนุมัติทั้งหมดจะถูกตรวจชื่อและชนิดวัตถุทางฝั่งแอปอีกครั้งก่อนเข้า Plugin Parent ที่อนุญาตคือ ServerScriptService, ReplicatedStorage, StarterGui, StarterPlayerScripts และ Workspace
+
+## ข้อจำกัดรุ่นนี้
+
+- ใช้ Codex CLI ที่ตรวจพบก่อน; หากหาไม่พบจะแสดง Needs Setup และไม่ปลอมผลสำเร็จ
+- งานของ Game Designer, Animator, VFX, QA และ Analyst จะสร้างโค้ด/Parts หรือตอบเป็นคำแนะนำตามความเหมาะสม งานบางประเภทไม่กลายเป็น Animation asset หรือการทดสอบ Play อัตโนมัติ
+- โมเดลเริ่มจาก Roblox Parts; การนำเข้าโมเดล Blender แยกยังไม่รวม
+- Plugin และ HTTP permission ยังต้องลองกับ Studio ที่ติดตั้งจริงของผู้ใช้ในขั้นตอนติดตั้ง เพราะการอนุญาต Plugin ต้องเกิดใน Studio
+- เว็บสาธารณะเป็นเดโมเท่านั้น เชื่อม Codex CLI หรือ Roblox Studio ในเครื่องไม่ได้
+- ออฟฟิศ 3D โหลด Three.js จาก CDN จึงต้องมีอินเทอร์เน็ตและ WebGL
+
+## Source files
+
+- `index.html`, `app.js`, `styles.css`, `office-3d.css`, `office3d.js`: แอปและฉาก 3D
+- `server.mjs`: local API, Codex CLI, project scope และ Roblox plugin bridge
+- `roblox-studio-plugin.lua`: ปลั๊กอินเชื่อมต่อ Studio
+- `start.bat`: เปิดเซิร์ฟเวอร์และหน้าเว็บ
+- `public-site/`: public demo ไม่มีการเชื่อมต่อ AI หรือ Roblox Studio
 

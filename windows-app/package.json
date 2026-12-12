@@ -1,0 +1,8 @@
+{
+  "name": "roblox-ai-game-studio-office",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Roblox game-development office with a low-poly dog-agent team.",
+  "scripts": { "start": "node server.mjs" }
+}
+

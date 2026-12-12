@@ -28,7 +28,7 @@ export function mountOffice3D(root,labels,agents,onSelect,onPosition){
   wall(-1.77,2.12,1.9,.16,1.3);wall(1.77,2.12,1.9,.16,1.3);
   function labelTexture(text){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#f8fbff';ctx.strokeStyle='#344968';ctx.lineWidth=9;ctx.beginPath();ctx.roundRect(8,8,496,112,26);ctx.fill();ctx.stroke();ctx.fillStyle='#344968';ctx.font='bold 34px Segoe UI, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,68);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:tex,transparent:true})}
   function sign(text,x,z){const board=box(floor,x,1.45,z,2.65,.58,.16,'#3a4e70');const plaque=new THREE.Mesh(new THREE.PlaneGeometry(2.48,.43),labelTexture(text));plaque.position.set(x,1.46,z+.09);floor.add(plaque)}
-  sign('EDITING ROOM',-6.4,-4.9);sign('MEETING ROOM',0,-2.12);sign('MOTION GRAPHICS',6.5,-4.9);sign('AUDIO ROOM',-6.4,4.9);sign('COLOR GRADING',6.45,4.9);
+  sign('GAME DESIGN',-6.4,-4.9);sign('CEO MEETING',0,-2.12);sign('PROGRAMMING',6.5,-4.9);sign('ART & ANIMATION',-6.4,4.9);sign('QA TESTING',6.45,4.9);
   // Workstations: wood desktop, legs, chair, monitor, keyboard and small lamp.
   const desks=[[-6.7,-3],[-6.7,-.1],[-6.7,3.2],[6.65,-3],[6.65,-.1],[6.65,3.2],[-1.3,3.2],[1.4,3.2],[-6.7,1.4],[6.65,1.4]];
   desks.forEach(([x,z],i)=>{box(floor,x,.78,z,2.45,.18,1.12,palette.wood);for(const dx of [-1,1])for(const dz of [-1,1])box(floor,x+dx*.96,.38,z+dz*.39,.12,.75,.12,palette.woodDark);box(floor,x,.94,z-.23,.72,.53,.11,'#252d3d');box(floor,x,.98,z-.15,.59,.39,.08,i%2?'#83b9c9':'#80a9d3',{material:mat(i%2?'#83b9c9':'#80a9d3',.45,.12)});box(floor,x,.43,z+.94,.68,.12,.72,'#697da5');cylinder(floor,x,.3,z+.94,.32,.35,.5,'#667899');box(floor,x,.91,z+.32,.67,.06,.23,'#444952');box(floor,x+.76,.91,z+.22,.22,.035,.11,'#dfd5be');});
@@ -87,3 +87,4 @@ export function mountOffice3D(root,labels,agents,onSelect,onPosition){
   const timer=setInterval(wander,9000);
   return {meet,moveTo,status,setStatus,wander,release,toWorld,dispose(){clearInterval(timer);ro.disconnect();renderer.dispose();scene.clear()}};
 }
+

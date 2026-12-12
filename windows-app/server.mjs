@@ -1,51 +1,48 @@
 import http from 'node:http';
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { randomInt, randomUUID } from 'node:crypto';
 
-const root = path.dirname(fileURLToPath(import.meta.url));
-const port = Number(process.env.PORT || 4173);
-let active = null;
-function locate(command) {
-  try {
-    const result = execFileSync('where.exe', [command], { encoding: 'utf8', timeout: 1500 }).split(/\r?\n/).find(Boolean);
-    return result || null;
-  } catch { return null; }
-}
-const codex = locate('codex');
-const ffmpeg = locate('ffmpeg');
-const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.md':'text/markdown; charset=utf-8' };
-function send(res, status, data, type='application/json; charset=utf-8') { res.writeHead(status, { 'content-type':type, 'cache-control':'no-store' }); res.end(data); }
-function body(req) { return new Promise((resolve,reject)=>{ let data=''; req.on('data',chunk=>{ data+=chunk; if(data.length>30000) req.destroy(); }); req.on('end',()=>resolve(data)); req.on('error',reject); }); }
-const server = http.createServer(async (req,res)=>{
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  if (url.pathname.startsWith('/api/')) {
-    if (req.method==='GET' && url.pathname==='/api/health') return send(res,200,JSON.stringify({ app:'ready', codex:!!codex, codexPath:codex, ffmpeg:!!ffmpeg, ffmpegPath:ffmpeg, aiMode:'text-only', active:!!active }));
-    if (url.pathname==='/api/stop' && req.method==='POST') { if(active) active.kill(); return send(res,200,JSON.stringify({stopped:!!active})); }
-    if (url.pathname==='/api/agent' && req.method==='POST') {
-      if (!codex) return send(res,503,JSON.stringify({error:'Codex CLI was not found. You can copy the task text and use your existing AI app manually.'}));
-      if (active) return send(res,409,JSON.stringify({error:'An AI task is already running.'}));
-      let input; try { input=JSON.parse(await body(req)); } catch { return send(res,400,JSON.stringify({error:'Invalid request.'})); }
-      const prompt=String(input.prompt||'').trim();
-      const role=String(input.role||'Director Dog').slice(0,80);
-      if (!prompt || prompt.length>5000) return send(res,400,JSON.stringify({error:'Enter a task of up to 5,000 characters.'}));
-      const result=await new Promise(resolve=>{
-        const child=spawn(codex,['exec','--ephemeral','--json','--sandbox','read-only','--skip-git-repo-check',`You are helping as ${role} in a video-editing office. Work only with the written task below. You cannot access or inspect the user's video files, and must not claim to have analyzed them. Return concise role-appropriate planning, clip ideas, or questions. Do not request credentials or API keys. User task:\n${prompt}`],{cwd:root,windowsHide:true,shell:false});
-        active=child; let stdout='',stderr=''; child.stdout.on('data',d=>stdout+=d.toString()); child.stderr.on('data',d=>stderr+=d.toString());
-        child.on('close',code=>{ active=null; let answer=''; for(const line of stdout.split(/\r?\n/)){ try { const event=JSON.parse(line); if(event.type==='item.completed' && event.item?.type==='agent_message') answer=event.item.text; } catch {} }
-          resolve({code,answer:answer||stdout.trim(),error:code===0?'':(stderr.trim()||'Codex CLI did not complete successfully.')}); });
-        child.on('error',error=>{ active=null; resolve({code:1,answer:'',error:error.message}); });
-      });
-      return send(res,result.code===0?200:502,JSON.stringify(result));
-    }
-    return send(res,404,JSON.stringify({error:'Not found.'}));
-  }
-  let requested=url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname);
-  const file=path.resolve(root,'.'+requested);
-  if (!file.startsWith(root+path.sep) && file!==root) return send(res,403,'Forbidden','text/plain');
-  try { const data=await readFile(file); send(res,200,data,types[path.extname(file)]||'application/octet-stream'); }
-  catch { send(res,404,'Not found','text/plain; charset=utf-8'); }
+const root=path.dirname(fileURLToPath(import.meta.url));
+const port=Number(process.env.PORT||4173);
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.lua':'text/plain; charset=utf-8','.md':'text/markdown; charset=utf-8'};
+function locate(command){try{return execFileSync('where.exe',[command],{encoding:'utf8',timeout:1500}).split(/\r?\n/).find(Boolean)||null}catch{return null}}
+const codex=locate('codex'),claude=locate('claude');
+let selectedProjectRoot='',pairCode=String(randomInt(100000,999999)),pluginSession='',studioInfo={placeName:'',placeId:0,gameId:0},studioContext=[],lastHeartbeat=0,approvedQueue=[],batchStatus=new Map(),activeChildren=new Map();
+function send(req,res,status,data,type='application/json; charset=utf-8'){const origin=req.headers.origin;res.setHeader('cache-control','no-store');if(!origin||origin==='null'||origin==='http://127.0.0.1:4173'||origin==='http://localhost:4173'){res.setHeader('access-control-allow-origin',origin||'null');res.setHeader('vary','Origin');res.setHeader('access-control-allow-methods','GET,POST,OPTIONS');res.setHeader('access-control-allow-headers','content-type,x-office-session')}else if(req.url?.startsWith('/api/roblox/')){res.writeHead(403,{'content-type':type});res.end(JSON.stringify({error:'Origin is not allowed.'}));return}res.writeHead(status,{'content-type':type});res.end(data)}
+function json(req,res,status,obj){return send(req,res,status,JSON.stringify(obj))}
+function readBody(req,limit=2_000_000){return new Promise((resolve,reject)=>{let data='';req.on('data',chunk=>{data+=chunk.toString();if(data.length>limit){reject(Error('Request too large'));req.destroy()}});req.on('end',()=>{try{resolve(JSON.parse(data||'{}'))}catch{reject(Error('Invalid JSON'))}});req.on('error',reject)})}
+function getSession(req){return !!pluginSession&&req.headers['x-office-session']===pluginSession}
+function studioConnected(){return !!pluginSession&&Date.now()-lastHeartbeat<15000}
+function killChildren(){for(const [id,child] of activeChildren){try{child.kill()}catch{}activeChildren.delete(id)}}
+function runCodex(role,prompt,projectRoot){return new Promise(resolve=>{if(!codex)return resolve({ok:false,error:'Codex CLI is not installed.'});if(activeChildren.size>=4)return resolve({ok:false,error:'The local agent limit is reached. Try again shortly.'});const id=randomUUID(),selectedRoot=projectRoot||root;const header=`You are the ${role} in a Roblox Studio game development office. Read project files only inside the selected folder when relevant. Do not write or modify any project files. Return a complete code proposal as requested; do not claim changes were applied or tested. Do not request credentials or API keys.\n\n`;const child=spawn(codex,['exec','--ephemeral','--json','--sandbox','read-only','--skip-git-repo-check','--cd',selectedRoot,'-'],{cwd:selectedRoot,windowsHide:true,shell:false});activeChildren.set(id,child);let stdout='',stderr='',settled=false;const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);activeChildren.delete(id);resolve(result)};const timer=setTimeout(()=>{try{child.kill()}catch{}finish({ok:false,error:'Agent timed out after 120 seconds.'})},120000);child.stdout.on('data',d=>stdout+=d.toString());child.stderr.on('data',d=>stderr+=d.toString());child.on('error',e=>finish({ok:false,error:e.message}));child.on('close',code=>{let answer='';for(const line of stdout.split(/\r?\n/)){try{const event=JSON.parse(line);if(event.type==='item.completed'&&event.item?.type==='agent_message')answer=event.item.text}catch{}}if(code===0)finish({ok:true,answer:answer||stdout.trim()});else finish({ok:false,error:stderr.trim()||stdout.trim()||`Codex CLI exited with code ${code}.`})});child.stdin.end(header+prompt)})}
+function browseFolder(){return new Promise((resolve,reject)=>{if(process.platform!=='win32')return reject(Error('Folder picker is available in the Windows app.'));const script='Add-Type -AssemblyName System.Windows.Forms; $d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description="Choose the Roblox project folder the AI may read"; if($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK){[Console]::WriteLine($d.SelectedPath)}';const p=spawn('powershell.exe',['-NoProfile','-STA','-Command',script],{windowsHide:true});let out='',err='';p.stdout.on('data',d=>out+=d.toString());p.stderr.on('data',d=>err+=d.toString());p.on('error',reject);p.on('close',code=>code===0?resolve(out.trim()):reject(Error(err||'Folder selection failed.')) )})}
+function validateChangeSet(changes){if(!Array.isArray(changes)||changes.length<1||changes.length>100)throw Error('Change set must contain 1 to 100 items.');let bytes=0;const safeParents=new Set(['ServerScriptService','ReplicatedStorage','StarterGui','StarterPlayer/StarterPlayerScripts','Workspace']);return changes.map((c,i)=>{if(!c||typeof c!=='object')throw Error(`Invalid change ${i+1}`);const name=String(c.name||'').trim();if(!/^[A-Za-z][A-Za-z0-9_ -]{0,63}$/.test(name))throw Error(`Invalid object name in change ${i+1}`);const parent=String(c.parent||'ReplicatedStorage');if(!safeParents.has(parent))throw Error(`Parent is not allowed: ${parent}`);if(c.kind==='Script'){const className=['Script','LocalScript','ModuleScript'].includes(c.className)?c.className:'ModuleScript';const source=String(c.source||'');if(!source||source.length>180000)throw Error(`Script source is empty or too large: ${name}`);const action=c.action==='replace'?'replace':'create',replaces=action==='replace'?String(c.replaces||name).trim():'';if(action==='replace'&&replaces!==name)throw Error('Replacement must keep the existing script name.');bytes+=source.length;return{kind:'Script',action,replaces,name,className,parent,source,agent:String(c.agent||'Agent')}}if(c.kind==='Part'){const size=Array.isArray(c.size)?c.size.map(Number):[4,1,4],position=Array.isArray(c.position)?c.position.map(Number):[0,1,0];if(size.length!==3||position.length!==3||![...size,...position].every(Number.isFinite)||size.some(n=>n<=0||n>2048))throw Error(`Invalid Part dimensions: ${name}`);return{kind:'Part',name,parent:'Workspace',size,position,color:String(c.color||'#6EAE86'),material:String(c.material||'SmoothPlastic'),agent:String(c.agent||'Agent')}}throw Error(`Unsupported object kind in change ${i+1}`)}).map(c=>{bytes+=JSON.stringify(c).length;if(bytes>1_500_000)throw Error('Change set is too large.');return c})}
+const server=http.createServer(async(req,res)=>{const url=new URL(req.url,`http://${req.headers.host||'127.0.0.1'}`);if(req.method==='OPTIONS'){const origin=req.headers.origin;if(origin&&origin!=='null'&&origin!=='http://127.0.0.1:4173'&&origin!=='http://localhost:4173')return send(req,res,403,'{}');return send(req,res,204,'')}
+if(url.pathname.startsWith('/api/')){try{
+ if(req.method==='GET'&&url.pathname==='/api/health')return json(req,res,200,{app:'ready',codex:!!codex,codexPath:codex,claudeDetected:!!claude,pluginConnected:studioConnected(),studio:studioInfo,studioContextCount:studioContext.length,pairCode,projectRoot:selectedProjectRoot,active:activeChildren.size});
+ if(req.method==='POST'&&url.pathname==='/api/project/browse'){const chosen=await browseFolder();return json(req,res,200,{path:chosen})}
+ if(req.method==='POST'&&url.pathname==='/api/project/select'){const input=await readBody(req,10000),raw=String(input.path||'').trim();if(!raw)return json(req,res,400,{error:'Choose an existing folder.'});const p=path.resolve(raw);if(!existsSync(p)||!statSync(p).isDirectory())return json(req,res,400,{error:'Choose an existing folder.'});selectedProjectRoot=p;return json(req,res,200,{path:selectedProjectRoot})}
+ if(req.method==='POST'&&url.pathname==='/api/project/check'){const input=await readBody(req,10000),p=path.resolve(String(input.path||''));if(!selectedProjectRoot||p!==selectedProjectRoot||!existsSync(p)||!statSync(p).isDirectory())return json(req,res,403,{error:'Choose a project folder through the app first.'});return json(req,res,200,{ok:true,path:p})}
+ if(req.method==='POST'&&url.pathname==='/api/agent'){const input=await readBody(req,100000),p=path.resolve(String(input.projectRoot||''));if(!selectedProjectRoot||p!==selectedProjectRoot)return json(req,res,403,{error:'Project folder was not selected in this app session.'});const prompt=String(input.prompt||'').trim(),role=String(input.role||'Agent').slice(0,80);if(!prompt||prompt.length>80000)return json(req,res,400,{error:'Generated task is too large.'});const result=await runCodex(role,prompt,selectedProjectRoot);return result.ok?json(req,res,200,{answer:result.answer}):json(req,res,502,{error:result.error})}
+ if(req.method==='POST'&&url.pathname==='/api/stop'){killChildren();return json(req,res,200,{stopped:true})}
+ if(req.method==='GET'&&url.pathname==='/api/roblox/ping')return json(req,res,200,{studio:studioConnected(),placeName:studioInfo.placeName});
+ if(req.method==='POST'&&url.pathname==='/api/roblox/pair'){const input=await readBody(req,10000);if(String(input.code||'')!==pairCode)return json(req,res,403,{error:'Pairing code is incorrect. Read the current code in the app.'});pluginSession=randomUUID();studioContext=[];lastHeartbeat=Date.now();studioInfo={placeName:String(input.placeName||'Roblox Studio').slice(0,120),placeId:Number(input.placeId)||0,gameId:Number(input.gameId)||0};return json(req,res,200,{session:pluginSession,connected:true})}
+ if(req.method==='POST'&&url.pathname==='/api/roblox/context'){if(!getSession(req))return json(req,res,401,{error:'Plugin is not paired.'});const input=await readBody(req,2_000_000);if(!Array.isArray(input.scripts)||input.scripts.length>100)return json(req,res,400,{error:'Script context must contain at most 100 entries.'});let total=0;studioContext=input.scripts.map(s=>{const source=String(s.source||'').slice(0,30000);total+=source.length;if(total>600000)throw Error('Studio source context is over the size limit.');return{name:String(s.name||'Script').slice(0,100),className:String(s.className||'Script'),parent:String(s.parent||'ReplicatedStorage'),source}});lastHeartbeat=Date.now();return json(req,res,200,{ok:true,count:studioContext.length})}
+ if(req.method==='GET'&&url.pathname==='/api/roblox/context'){if(!getSession(req)||!studioConnected())return json(req,res,401,{error:'Plugin is not paired.'});return json(req,res,200,{scripts:studioContext})}
+ if(req.method==='POST'&&url.pathname==='/api/roblox/heartbeat'){if(!getSession(req))return json(req,res,401,{error:'Plugin is not paired.'});const input=await readBody(req,10000);lastHeartbeat=Date.now();studioInfo={placeName:String(input.placeName||studioInfo.placeName).slice(0,120),placeId:Number(input.placeId)||0,gameId:Number(input.gameId)||0};return json(req,res,200,{ok:true})}
+ if(req.method==='GET'&&url.pathname==='/api/roblox/pending'){if(!getSession(req))return json(req,res,401,{error:'Plugin is not paired.'});lastHeartbeat=Date.now();const batch=approvedQueue.find(x=>x.state==='Queued');if(!batch)return send(req,res,204,'');batch.state='Running';batch.claimedAt=Date.now();batchStatus.set(batch.id,batch);return json(req,res,200,{batchId:batch.id,taskId:batch.taskId,projectMode:batch.projectMode,expectedStudio:batch.expectedStudio,changes:batch.changes})}
+ if(req.method==='POST'&&url.pathname==='/api/roblox/result'){if(!getSession(req))return json(req,res,401,{error:'Plugin is not paired.'});const input=await readBody(req);lastHeartbeat=Date.now();const b=batchStatus.get(String(input.batchId||''));if(!b)return json(req,res,404,{error:'Approved batch not found.'});b.state=input.ok?'Done':'Error';b.result={ok:!!input.ok,message:String(input.message||'').slice(0,2000),placeName:studioInfo.placeName};b.finishedAt=Date.now();approvedQueue=approvedQueue.filter(x=>x.id!==b.id);while(batchStatus.size>30)batchStatus.delete(batchStatus.keys().next().value);return json(req,res,200,{ok:true,batch:b.id,result:b.result})}
+ if(req.method==='GET'&&url.pathname==='/api/roblox/status'){const b=batchStatus.get(url.searchParams.get('batchId')||'');if(!b)return json(req,res,404,{error:'Batch not found.'});return json(req,res,200,{state:b.state,result:b.result||null})}
+ if(req.method==='POST'&&url.pathname==='/api/roblox/apply'){const input=await readBody(req);if(!input.userApproved)return json(req,res,403,{error:'The user must approve the full change set first.'});if(!studioConnected())return json(req,res,409,{error:'Roblox Studio Plugin is not connected.'});const changes=validateChangeSet(input.changes);const batch={id:randomUUID(),taskId:String(input.taskId||''),projectMode:input.projectMode==='existing'?'existing':'new',expectedStudio:{placeName:studioInfo.placeName,placeId:studioInfo.placeId,gameId:studioInfo.gameId},changes,state:'Queued',createdAt:Date.now()};approvedQueue.push(batch);batchStatus.set(batch.id,batch);return json(req,res,202,{batchId:batch.id,queued:true})}
+ return json(req,res,404,{error:'Not found.'});
+ }catch(e){if(!res.headersSent)return json(req,res,400,{error:e.message||'Request failed.'});return}
+ }
+ let requested=url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname),file=path.resolve(root,'.'+requested);if(!file.startsWith(root+path.sep)&&file!==root)return send(req,res,403,'Forbidden','text/plain');try{const data=await readFile(file);send(req,res,200,data,types[path.extname(file)]||'application/octet-stream')}catch{send(req,res,404,'Not found','text/plain; charset=utf-8')}
 });
-server.listen(port,'127.0.0.1',()=>console.log(`AI Video Editing Office ready at http://127.0.0.1:${port}`));
+setInterval(()=>{for(const b of approvedQueue){if(b.state==='Running'&&Date.now()-b.claimedAt>120000){b.state='Error';b.result={ok:false,message:'Plugin did not finish within 120 seconds.'};approvedQueue=approvedQueue.filter(x=>x!==b)}}},5000).unref();
+server.listen(port,'127.0.0.1',()=>console.log(`Roblox AI Game Studio Office ready at http://127.0.0.1:${port}`));
+
