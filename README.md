@@ -1,15 +1,18 @@
-# AI Video Editing Office — Public Static Demo
+# AI Video Editing Office
 
-This folder is a static-site version prepared for public hosting. It does not contain the Node server or connect to the developer's local Codex CLI.
+A static public demo for the dog-themed editing studio. The GitHub Pages website cannot access Codex CLI or other programs installed on a visitor's computer.
 
-## What works in the public build
+## Public website
 
-- Dog office, mouse dragging, idle wandering, and task-to-desk animation for local demo interactions.
-- Video import, preview, trim, split, delete, clip reordering, aspect ratio selection, browser storage, and browser-side export.
-- Task briefs can be copied manually into another AI app. The public page does not send task text to an AI service.
+[Open the demo](https://joseph5578.github.io/ai-video-editing-office-demo/)
 
-Videos and project data remain in each visitor's browser storage and are not uploaded by this static app. A static host can see routine web requests for the site files, but receives no video payload from this app. Export format depends on the visitor's browser (MP4 only when supported; otherwise WebM).
+The public demo supports browser-based video preview and basic timeline actions. Task submission copies a task brief to the clipboard for pasting into an AI app. It does not send prompts to Codex automatically. Videos and project data stay in browser storage on the visitor's device; video files are not uploaded by the demo. Export format depends on browser support (MP4 where available, otherwise WebM).
 
-## Hosting notes
+## Use Codex CLI from Windows
 
-Upload the contents of this folder to a static web host. Use HTTPS so browser storage and clipboard support work reliably. For project-page URLs such as GitHub Pages, the HTML uses relative asset paths. The host, repository, or domain still needs to be chosen and authorized before publishing.
+Download the repository using **Code → Download ZIP**, extract it, then open `windows-app\README.md` for setup. The local app runs at `http://127.0.0.1:4173` and can send written task text to the existing signed-in Codex CLI installation. It cannot analyze or read imported video files. Node.js and Codex CLI must already be installed; no API key is needed.
+
+## Source folders
+
+- `index.html`, `app.js`, `styles.css`: public static website.
+- `windows-app/`: local Windows companion with a small localhost server and launcher.
