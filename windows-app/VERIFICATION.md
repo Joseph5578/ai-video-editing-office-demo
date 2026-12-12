@@ -15,7 +15,7 @@ Date: 2026-12-12 (Asia/Bangkok)
 - A browser request to the local server and a Node `fetch` to its localhost API could not connect in this environment (`ERR_CONNECTION_TIMED_OUT` / `fetch failed`). The app UI and HTTP routes therefore were not exercised interactively here.
 - The Roblox Studio plugin has not been installed or run in Studio. Its Luau source was not compiled by a Luau analyzer, and HTTP permission prompts, script insertion/replacement, rollback, and Studio response have not been tested.
 - No AI job was sent to Codex, and no generated scripts were applied or played in Roblox Studio.
-- Public GitHub Pages deployment is a separate check; this report must be updated after deployment verification.
+- Public GitHub Pages workflow completed successfully for commit `ffa75a99e8a46d8c2e4e5fe31aab2c691f163f20`. The live page was opened with a fresh URL and showed the Roblox Game Studio interface and 10 agents. An earlier cached URL continued to show the prior video app; cache-busted asset URLs were added for the updated page.
 
 ## Known constraints
 
