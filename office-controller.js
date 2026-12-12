@@ -81,6 +81,6 @@
   addMeetingPanel();$('#sendTask').textContent=location.hostname.endsWith('github.io')?'Copy task for AI ↗':'Send task ↗';
   document.querySelectorAll('.avatar-dog').forEach((el,i)=>{el.textContent=dogData[i]?.name.slice(0,1)||'•';el.classList.add('role-token')});
   labelRoot.innerHTML='';
-  import('./office3d.js?v=3d-20261212-b').then(({mountOffice3D})=>{threeOffice=mountOffice3D(officeRoot,labelRoot,dogData,i=>{selected=i;renderTeam();showAgent(i)},(i,x,y)=>{dogPositions[i]=[x,y];toast(`${dogData[i].name} moved.`)});window.office3d=threeOffice;}).catch(error=>{const note=document.createElement('div');note.className='renderer-error';note.textContent='3D view could not load. Check your internet connection and WebGL support.';officeRoot.append(note);$('#connectionText').textContent='3D view unavailable';console.error('3D office failed to load',error)});
+  import('./office3d.js?v=3d-20261212-c').then(({mountOffice3D})=>{threeOffice=mountOffice3D(officeRoot,labelRoot,dogData,i=>{selected=i;renderTeam();showAgent(i)},(i,x,y)=>{dogPositions[i]=[x,y];toast(`${dogData[i].name} moved.`)});window.office3d=threeOffice;}).catch(error=>{const note=document.createElement('div');note.className='renderer-error';note.textContent='3D view could not load. Check your internet connection and WebGL support.';officeRoot.append(note);$('#connectionText').textContent='3D view unavailable';console.error('3D office failed to load',error)});
 })();
 
