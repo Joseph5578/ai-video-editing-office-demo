@@ -8,6 +8,7 @@
 .dog-label[data-status="working"]{background:#eff6ff;border-color:#a9c4eb}.dog-label[data-status="working"] small{color:#3765a5}
 .dog-label[data-status="meeting"]{background:#fff7df;border-color:#eed99c}.dog-label[data-status="meeting"] small{color:#9a7630}
 .dog-label[data-status="waiting"]{background:#f3f0fb;border-color:#d8caef}.dog-label[data-status="waiting"] small{color:#79629d}
+.dog-label[data-status="waiting"],.dog-label[data-status="meeting"]{padding:2px 5px;gap:1px}.dog-label[data-status="waiting"] b,.dog-label[data-status="meeting"] b{font-size:8px}.dog-label[data-status="waiting"] small,.dog-label[data-status="meeting"] small{font-size:7px}
 .meeting-banner{position:absolute;z-index:8;top:12px;left:14px;display:flex;flex-direction:column;gap:3px;max-width:55%;padding:9px 12px;border:1px solid #cfdaea;border-radius:11px;background:#fffffff0;box-shadow:0 4px 12px #26365026;color:#34445e}.meeting-banner b{font-size:11px}.meeting-banner span{font-size:9px;color:#718098}.meeting-banner[hidden]{display:none}
 .office-foot{z-index:8;padding:4px 7px;border-radius:6px;background:#ffffffe8;color:#516078;pointer-events:none}
 .renderer-error{position:absolute;z-index:9;inset:10px;display:grid;place-items:center;padding:20px;text-align:center;color:#596a83;background:#f7f9fcee;border-radius:12px}

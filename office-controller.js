@@ -45,10 +45,10 @@
       // Public Pages has no server connection. Keep the task handoff explicit and never stage fake work.
       item.state='Manual handoff';item.result='Public website mode: no AI service is connected. The task was copied to use in your existing AI app.';item.taskText=`Director brief for AI Video Editing Office:\n${prompt}`;item.time=new Date().toISOString();updateTop(item);
       try{await navigator.clipboard.writeText(item.taskText);toast('Task copied. Paste it into Codex or your AI app.')}catch{toast('Task saved in Recent tasks. Use Copy task there.')}
-      threeOffice?.setStatus(0,'Manual handoff','waiting');statusAll('Waiting','waiting');showMeeting('Public demo · task copied for manual AI handoff');$('#stopTask').hidden=true;setButtonBusy(false,'Copy task for AI ↗');agentBusy=false;return;
+      threeOffice?.release();threeOffice?.setStatus(0,'Manual handoff','waiting');hideMeeting();$('#stopTask').hidden=true;setButtonBusy(false,'Copy task for AI ↗');agentBusy=false;return;
     }
     try{
-      statusAll('Waiting','waiting');threeOffice?.setStatus(0,'Preparing plan','working');
+      statusAll('Waiting','waiting');threeOffice?.moveTo(0,...deskSpots[0],'Preparing plan','working');
       const plan=await postAgent(`Create a short, practical work plan for this request. You are Director Dog. Do not say you inspected any video or audio; this task contains written text only. Choose 3 to 6 relevant teammates from the allowed list, in execution order. Begin with exactly one line: WORKFLOW: followed by the exact role names separated by >. Allowed roles: Director Dog, Video Analyst, Highlight Hunter, Scriptwriter, Video Editor, Subtitle Dog, Motion Graphics, Sound Designer, Colorist, Quality Control. Then write a concise Thai summary and mention which work needs video files or user approval. User request:\n${prompt}`,'Director Dog');
       if(cancelRequested)throw new Error('Stopped by user.');
       const steps=who===0?roleFlow(plan):[who];item.state='Awaiting approval';item.result=plan;item.time=new Date().toISOString();updateTop(item);showPlan(item,plan,steps);
@@ -81,5 +81,5 @@
   addMeetingPanel();$('#sendTask').textContent=location.hostname.endsWith('github.io')?'Copy task for AI ↗':'Send task ↗';
   document.querySelectorAll('.avatar-dog').forEach((el,i)=>{el.textContent=dogData[i]?.name.slice(0,1)||'•';el.classList.add('role-token')});
   labelRoot.innerHTML='';
-  import('./office3d.js?v=3d-20261212-d').then(({mountOffice3D})=>{threeOffice=mountOffice3D(officeRoot,labelRoot,dogData,i=>{selected=i;renderTeam();showAgent(i)},(i,x,y)=>{dogPositions[i]=[x,y];toast(`${dogData[i].name} moved.`)});window.office3d=threeOffice;}).catch(error=>{const note=document.createElement('div');note.className='renderer-error';note.textContent='3D view could not load. Check your internet connection and WebGL support.';officeRoot.append(note);$('#connectionText').textContent='3D view unavailable';console.error('3D office failed to load',error)});
+  import('./office3d.js?v=3d-20261212-e').then(({mountOffice3D})=>{threeOffice=mountOffice3D(officeRoot,labelRoot,dogData,i=>{selected=i;renderTeam();showAgent(i)},(i,x,y)=>{dogPositions[i]=[x,y];toast(`${dogData[i].name} moved.`)});window.office3d=threeOffice;}).catch(error=>{const note=document.createElement('div');note.className='renderer-error';note.textContent='3D view could not load. Check your internet connection and WebGL support.';officeRoot.append(note);$('#connectionText').textContent='3D view unavailable';console.error('3D office failed to load',error)});
 })();
